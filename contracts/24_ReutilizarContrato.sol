@@ -1,14 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0
-
 pragma solidity >=0.8.2 <0.9.0;
 import "@openzeppelin/contracts/access/Ownable.sol";
 
 contract CalculadoraNotas {
 
+    string public formula = "(teoria * 25 + practica * 25 + laboratorio * 50) / 100";
+
     function calcularNotaFinal(uint256 teoria, uint256 practica, uint256 laboratorio) public pure returns(uint256) {
         return (teoria * 25 + practica * 25 + laboratorio * 50) / 100;
     }
 
+    function devolverformula() public view returns(string memory) {
+        return formula;
+    }
 }
 
 contract RegistroNotas is Ownable {
@@ -20,18 +24,22 @@ contract RegistroNotas is Ownable {
         addressCalculadora = _addressCalculadora;
     }
 
-    function actualizarCalculadora(address _direccionCalculadora) public {
+    function actualizarCalculadora(address _direccionCalculadora) public onlyOwner {
         addressCalculadora = _direccionCalculadora;
     }
 
     function registrarNota(address _addressAlumno, uint256 _teoria, uint256 _practica, uint256 _laboratorio) public onlyOwner {
         CalculadoraNotas calculadora = CalculadoraNotas(addressCalculadora);
-
         uint256 notaFinal = calculadora.calcularNotaFinal(_teoria, _practica, _laboratorio);
         notasAlumnos[_addressAlumno] = notaFinal;
     }
 
     function verMiNota() public view returns(uint256) {
         return notasAlumnos[msg.sender];
+    }
+
+    function verFormula() public view returns(string memory) {
+        CalculadoraNotas calculadora = CalculadoraNotas(addressCalculadora);
+        return calculadora.devolverformula();
     }
 }
